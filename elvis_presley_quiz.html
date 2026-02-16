@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Elvis Presley – Hardcore Fan Quiz (100 Level)</title>
+  <style>
+    :root {
+      --bg: #0b0b10;
+      --panel: #141424;
+      --panel2:#10101a;
+      --text: #f4f4f6;
+      --muted:#b9b9c7;
+      --gold:#d7b45a;
+      --gold2:#b9933a;
+      --red:#ff4d5a;
+      --green:#52e3a7;
+      --shadow: 0 20px 60px rgba(0,0,0,.55);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% 10%, rgba(215,180,90,.22), transparent 55%),
+        radial-gradient(900px 500px at 85% 40%, rgba(82,227,167,.10), transparent 60%),
+        radial-gradient(700px 500px at 40% 90%, rgba(255,77,90,.10), transparent 60%),
+        var(--bg);
+    }
+    a{color:var(--gold); text-decoration:none}
+    a:hover{text-decoration:underline}
+    .wrap{max-width:980px; margin:0 auto; padding:28px 16px 40px}
+    .topbar{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{
+      width:44px; height:44px; border-radius:14px;
+      background: linear-gradient(145deg, rgba(215,180,90,.95), rgba(185,147,58,.95));
+      display:grid; place-items:center; color:#13131a; font-weight:900;
+      box-shadow: var(--shadow);
+    }
+    .brand h1{font-size:16px; margin:0; letter-spacing:.2px}
+    .brand .sub{font-size:12px; margin:0; color:var(--muted)}
+
+    .card{
+      background: linear-gradient(180deg, rgba(20,20,36,.92), rgba(16,16,26,.92));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .cardHeader{padding:18px 18px 10px; border-bottom:1px solid rgba(255,255,255,.08)}
+    .cardHeader h2{margin:0; font-size:18px}
+    .cardBody{padding:18px}
+
+    .grid{display:grid; grid-template-columns:1.2fr .8fr; gap:16px}
+    @media (max-width:860px){ .grid{grid-template-columns:1fr} }
+
+    .btnRow{display:flex; gap:10px; flex-wrap:wrap}
+    .btn{
+      border:none; border-radius:14px; padding:12px 14px;
+      font-weight:650; cursor:pointer;
+      background: rgba(255,255,255,.08);
+      color:var(--text);
+      transition: transform .08s ease, background .2s ease, border .2s ease;
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.12)}
+    .btn:active{transform: translateY(0px) scale(.99)}
+    .btnPrimary{
+      background: linear-gradient(145deg, rgba(215,180,90,.95), rgba(185,147,58,.95));
+      color:#141424; border:1px solid rgba(0,0,0,.25);
+    }
+    .btnPrimary:hover{background: linear-gradient(145deg, rgba(225,195,95,.98), rgba(185,147,58,.98));}
+    .btnGhost{background: transparent; border:1px solid rgba(255,255,255,.16)}
+
+    .pill{display:inline-flex; align-items:center; gap:8px; padding:8px 10px; border-radius:999px;
+      background: rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.10); color:var(--muted); font-size:12px
+    }
+    .pill strong{color:var(--text)}
+
+    .view{display:none}
+    .view.active{display:block}
+
+    .quizTop{display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:14px}
+    .progress{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .barWrap{flex:1; min-width:220px; height:10px; background: rgba(255,255,255,.08); border-radius:999px; overflow:hidden; border:1px solid rgba(255,255,255,.10)}
+    .bar{height:100%; width:0%; background: linear-gradient(90deg, rgba(215,180,90,1), rgba(82,227,167,1));}
+
+    .qText{font-size:20px; line-height:1.25; margin:0 0 14px}
+    .answers{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    @media (max-width:680px){ .answers{grid-template-columns:1fr} }
+
+    .ansBtn{text-align:left; padding:14px; border-radius:14px; border:1px solid rgba(255,255,255,.10); background: rgba(255,255,255,.06); cursor:pointer;}
+    .ansBtn:hover{background: rgba(255,255,255,.10)}
+    .ansBtn.correct{border-color: rgba(82,227,167,.65); background: rgba(82,227,167,.14)}
+    .ansBtn.wrong{border-color: rgba(255,77,90,.70); background: rgba(255,77,90,.14)}
+    .ansBtn:disabled{opacity:.95; cursor:not-allowed}
+
+    .meta{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; color:var(--muted); font-size:12px}
+    .meta .src{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+    .toastArea{position:fixed; right:16px; bottom:16px; display:flex; flex-direction:column; gap:10px; z-index:50}
+    .toast{min-width:260px; max-width:360px; padding:12px 12px; border-radius:16px; box-shadow: var(--shadow);
+      border:1px solid rgba(255,255,255,.10); background: rgba(20,20,36,.92);}
+    .toast .tTitle{font-weight:750; margin:0 0 4px}
+    .toast .tBody{margin:0; color:var(--muted); font-size:13px}
+
+    .table{width:100%; border-collapse:collapse; font-size:14px}
+    .table th,.table td{text-align:left; padding:10px 8px; border-bottom:1px solid rgba(255,255,255,.08)}
+    .table th{color:var(--muted); font-weight:650; font-size:12px; letter-spacing:.2px; text-transform:uppercase}
+
+    .achGrid{display:grid; grid-template-columns:repeat(2, 1fr); gap:10px}
+    @media (max-width:680px){ .achGrid{grid-template-columns:1fr} }
+    .ach{padding:12px; border-radius:16px; border:1px solid rgba(255,255,255,.10); background: rgba(255,255,255,.06); display:flex; gap:12px; align-items:flex-start}
+    .ach.locked{opacity:.55}
+    .ach .icon{font-size:22px; line-height:1}
+    .ach .name{font-weight:800; margin:0 0 4px}
+    .ach .desc{margin:0; color:var(--muted); font-size:13px}
+
+    .footerNote{margin-top:12px; color:var(--muted); font-size:12px; line-height:1.4}
+    .small{font-size:12px; color:var(--muted)}
+
+    .modalBackdrop{position:fixed; inset:0; background: rgba(0,0,0,.55); display:none; place-items:center; z-index:60; padding:16px}
+    .modalBackdrop.active{display:grid}
+    .modal{max-width:560px; width:100%; border-radius:18px; overflow:hidden; border:1px solid rgba(255,255,255,.12); background: rgba(20,20,36,.96); box-shadow: var(--shadow);}
+    .modalHeader{padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.08); display:flex; align-items:center; justify-content:space-between; gap:12px}
+    .modalHeader h3{margin:0; font-size:16px}
+    .modalBody{padding:16px}
+    .field{display:grid; gap:6px; margin-bottom:12px}
+    label{font-size:12px; color:var(--muted)}
+    select,input[type="range"]{width:100%; padding:10px; border-radius:12px; border:1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.25); color:var(--text)}
+    .toggleRow{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border-radius:14px; border:1px solid rgba(255,255,255,.12); background: rgba(0,0,0,.18)}
+    .toggleRow input{transform:scale(1.2)}
+    .kbd{font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size:12px;
+      padding:2px 6px; border-radius:8px; border:1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.25); color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">E</div>
+        <div>
+          <h1>Elvis Presley – Hardcore Fan Quiz</h1>
+          <p class="sub">100 Fragen · 1 Fehler = zurück zu Level 1 · Achievements & Highscores</p>
+        </div>
+      </div>
+      <div class="btnRow">
+        <button class="btn btnGhost" id="btnSettings">⚙️ Stimme</button>
+        <button class="btn btnGhost" id="btnResetAll" title="Setzt Highscores & Achievements zurück">🧹 Reset</button>
+      </div>
+    </div>
+
+    <!-- MENU -->
+    <div class="card view active" id="viewMenu">
+      <div class="cardHeader">
+        <h2>Hauptmenü</h2>
+      </div>
+      <div class="cardBody grid">
+        <div>
+          <p style="margin-top:0;color:var(--muted);line-height:1.5">
+            Dieses Quiz ist <strong>gemein</strong>: 100 Fragen am Stück – und ein einziger Fehltritt schickt dich zurück an den Start.
+            Alle Fragen haben pro Level eine <strong>Quelle</strong>, die du direkt öffnen kannst.
+          </p>
+          <div class="btnRow">
+            <button class="btn btnPrimary" id="btnPlay">▶️ Play</button>
+            <button class="btn" id="btnHighscores">🏆 Highscores</button>
+            <button class="btn" id="btnAchievements">🎖️ Achievements</button>
+          </div>
+          <p class="footerNote">
+            Tipp: Für eine möglichst „menschliche“ Stimme nutze einen modernen Browser (Chrome/Edge) und wähle im Stimmen-Menü
+            eine deutsche Stimme. (Die verfügbaren Stimmen kommen vom Betriebssystem/Browser.)
+          </p>
+        </div>
+        <div class="card" style="background:rgba(0,0,0,.18); border-color:rgba(255,255,255,.10)">
+          <div class="cardHeader">
+            <h2>Deine Werte</h2>
+          </div>
+          <div class="cardBody">
+            <div class="pill" style="margin-bottom:10px">Bestes Level: <strong id="statBestLevel">—</strong></div>
+            <div class="pill" style="margin-bottom:10px">Completions (100/100): <strong id="statCompletions">—</strong></div>
+            <div class="pill" style="margin-bottom:10px">Gesamt richtig: <strong id="statTotalCorrect">—</strong></div>
+            <div class="pill">Gesamt Fails: <strong id="statTotalFails">—</strong></div>
+            <p class="small" style="margin-top:12px">Alles wird lokal im Browser gespeichert (localStorage).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="card view" id="viewQuiz">
+      <div class="cardHeader">
+        <div class="quizTop">
+          <div class="progress">
+            <span class="pill">Level <strong id="lvl">1</strong>/100</span>
+            <span class="pill">Zeit <strong id="time">00:00</strong></span>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+            <span class="pill">Streak <strong id="streak">0</strong></span>
+            <button class="btn btnGhost" id="btnQuit">⟵ Menü</button>
+          </div>
+        </div>
+        <div class="barWrap" aria-label="Fortschritt">
+          <div class="bar" id="bar"></div>
+        </div>
+      </div>
+      <div class="cardBody">
+        <p class="qText" id="qText">—</p>
+        <div class="answers" id="answers"></div>
+        <div class="meta">
+          <span class="pill">Quelle</span>
+          <span class="src" id="srcLabel">—</span>
+          <a href="#" id="srcLink" target="_blank" rel="noopener">Quelle öffnen ↗</a>
+        </div>
+        <div class="btnRow" style="margin-top:14px">
+          <button class="btn btnGhost" id="btnRepeat">🔁 Frage vorlesen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HIGHSCORES -->
+    <div class="card view" id="viewHighscores">
+      <div class="cardHeader" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <h2>Highscores</h2>
+        <button class="btn btnGhost" id="btnBackFromHighscores">⟵ Zurück</button>
+      </div>
+      <div class="cardBody">
+        <table class="table">
+          <tr><th>Wert</th><th>Dein Stand</th></tr>
+          <tr><td>Bestes Level</td><td id="hsBestLevel">—</td></tr>
+          <tr><td>Completions (100/100)</td><td id="hsCompletions">—</td></tr>
+          <tr><td>Bestzeit (nur bei 100/100)</td><td id="hsBestTime">—</td></tr>
+          <tr><td>Gesamt richtig</td><td id="hsTotalCorrect">—</td></tr>
+          <tr><td>Gesamt Fails</td><td id="hsTotalFails">—</td></tr>
+          <tr><td>Quellen geöffnet</td><td id="hsSourceClicks">—</td></tr>
+        </table>
+        <p class="footerNote">Hinweis: „Bestzeit“ wird nur gesetzt, wenn du alle 100 Fragen am Stück packst. Viel Spaß. 😈</p>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENTS -->
+    <div class="card view" id="viewAchievements">
+      <div class="cardHeader" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <h2>Achievements</h2>
+        <button class="btn btnGhost" id="btnBackFromAchievements">⟵ Zurück</button>
+      </div>
+      <div class="cardBody">
+        <div class="achGrid" id="achGrid"></div>
+        <p class="footerNote">Achievements werden automatisch freigeschaltet, sobald du die Bedingungen erfüllst.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="toastArea" id="toastArea"></div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modalBackdrop" id="settingsBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modalHeader">
+        <h3 id="settingsTitle">Stimme & Ton</h3>
+        <button class="btn btnGhost" id="btnCloseSettings">✕</button>
+      </div>
+      <div class="modalBody">
+        <div class="toggleRow">
+          <div>
+            <div style="font-weight:800">Sprachausgabe aktiv</div>
+            <div class="small">Nutzt Web Speech API (speechSynthesis) deines Browsers.</div>
+          </div>
+          <input type="checkbox" id="toggleVoice" />
+        </div>
+
+        <div class="field" style="margin-top:12px">
+          <label for="voiceSelect">Stimme auswählen (Deutsch bevorzugt)</label>
+          <select id="voiceSelect"></select>
+        </div>
+
+        <div class="field">
+          <label for="rate">Sprechtempo (<span class="kbd">1.0</span> ist normal)</label>
+          <input type="range" id="rate" min="0.7" max="1.2" step="0.05" />
+        </div>
+
+        <div class="field">
+          <label for="pitch">Tonhöhe</label>
+          <input type="range" id="pitch" min="0.7" max="1.2" step="0.05" />
+        </div>
+
+        <div class="btnRow" style="margin-top:12px">
+          <button class="btn btnPrimary" id="btnTestVoice">🗣️ Test</button>
+          <button class="btn" id="btnSaveSettings">💾 Speichern</button>
+        </div>
+
+        <p class="footerNote">
+          Pro-Tipp: Wenn die Stimme „robotisch“ wirkt, probiere eine andere Systemstimme.
+          In Chrome/Edge auf Windows klingen oft die <span class="kbd">Microsoft</span>- oder <span class="kbd">Google</span>-Stimmen am natürlichsten.
+        </p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // -------------------------------
+  // DATA (100 questions, each with a source URL)
+  // -------------------------------
+  const QUESTIONS = [{"q": "In welchem US-Bundesstaat wurde Elvis Aaron Presley geboren?", "choices": ["Tennessee", "Mississippi", "Texas", "Arkansas"], "a": 1, "src": {"t": "Graceland – Elvis Presley Biography", "u": "https://www.graceland.com/biography"}}, {"q": "An welchem Datum wurde Elvis geboren?", "choices": ["8. Januar 1935", "16. August 1935", "8. Januar 1936", "16. August 1934"], "a": 0, "src": {"t": "Graceland – Elvis Presley Biography", "u": "https://www.graceland.com/biography"}}, {"q": "Wie hieß Elvis’ Zwillingsbruder, der bei der Geburt tot zur Welt kam?", "choices": ["Jesse Garon", "Vernon Jr.", "Billy Ray", "Garrett Lee"], "a": 0, "src": {"t": "Graceland – Elvis Presley Biography", "u": "https://www.graceland.com/biography"}}, {"q": "In welchem Jahr zog Elvis mit seinen Eltern nach Memphis, Tennessee?", "choices": ["1946", "1947", "1948", "1949"], "a": 2, "src": {"t": "Graceland – Elvis Presley Biography", "u": "https://www.graceland.com/biography"}}, {"q": "An welcher High School in Memphis machte Elvis 1953 seinen Abschluss?", "choices": ["Central High School", "Humes High School", "Overton High School", "Treadwell High School"], "a": 1, "src": {"t": "Graceland – Elvis Presley Biography", "u": "https://www.graceland.com/biography"}}, {"q": "Bei welchem Label nahm Elvis 1954 seine ersten großen Aufnahmen in Memphis auf?", "choices": ["Chess Records", "Capitol Records", "Sun Records", "Motown"], "a": 2, "src": {"t": "Sun Records – History of Elvis", "u": "https://www.sunrecords.com/elvis-presley"}}, {"q": "Was kostete Elvis’ erste Aufnahme bei Memphis Recording Service (Sun) im Jahr 1953 laut Sun Records?", "choices": ["$2", "$4", "$8", "$10"], "a": 1, "src": {"t": "Sun Records – History of Elvis", "u": "https://www.sunrecords.com/elvis-presley"}}, {"q": "Mit welchen zwei Songs nahm Elvis seine allererste Aufnahme am 18. Juli 1953 bei Memphis Recording Service auf?", "choices": ["\"That’s All Right\" & \"Blue Moon\"", "\"My Happiness\" & \"That’s When Your Heartaches Begin\"", "\"Heartbreak Hotel\" & \"I’m Left, You’re Right\"", "\"Hound Dog\" & \"Don’t Be Cruel\""], "a": 1, "src": {"t": "Sun Records – History of Elvis", "u": "https://www.sunrecords.com/elvis-presley"}}, {"q": "Welche Single gilt laut Graceland als der Durchbruch, als Elvis am 5. Juli 1954 im Studio \"That’s All Right\" aufnahm?", "choices": ["\"Jailhouse Rock\"", "\"That’s All Right\"", "\"Return to Sender\"", "\"Suspicious Minds\""], "a": 1, "src": {"t": "Graceland – Elvis History 1954–1957", "u": "https://www.graceland.com/1954---1957"}}, {"q": "Wann wurde Elvis’ Aufnahme von \"That’s All Right\" laut Sun Records veröffentlicht?", "choices": ["5. Juli 1954", "8. Januar 1955", "10. Januar 1956", "22. März 1957"], "a": 0, "src": {"t": "Sun Records – History of Elvis", "u": "https://www.sunrecords.com/elvis-presley"}}, {"q": "An welchem Datum wurde Elvis’ Recording Contract laut Sun Records an RCA verkauft?", "choices": ["21. November 1955", "9. September 1956", "24. März 1958", "20. März 1960"], "a": 0, "src": {"t": "Sun Records – History of Elvis", "u": "https://www.sunrecords.com/elvis-presley"}}, {"q": "Für welchen Betrag wurde Elvis’ Recording Contract laut Sun Records an RCA verkauft?", "choices": ["$15,000", "$25,000", "$35,000", "$50,000"], "a": 2, "src": {"t": "Sun Records – History of Elvis", "u": "https://www.sunrecords.com/elvis-presley"}}, {"q": "Wie hoch war laut Graceland die Gage für den 3-Auftritte-Deal bei Ed Sullivan (1956)?", "choices": ["$10,000", "$25,000", "$50,000", "$100,000"], "a": 2, "src": {"t": "Graceland – Elvis History 1954–1957", "u": "https://www.graceland.com/1954---1957"}}, {"q": "Auf welcher TV-Show trat Elvis laut Graceland am 3. April 1956 auf (vom Deck der USS Hancock aus)?", "choices": ["The Ed Sullivan Show", "The Milton Berle Show", "The Steve Allen Show", "American Bandstand"], "a": 1, "src": {"t": "Graceland – Elvis History 1954–1957", "u": "https://www.graceland.com/1954---1957"}}, {"q": "Welche kontroverse Song-Performance bei Milton Berle am 5. Juni 1956 nennt Graceland explizit?", "choices": ["\"Hound Dog\"", "\"Heartbreak Hotel\"", "\"Blue Suede Shoes\"", "\"All Shook Up\""], "a": 0, "src": {"t": "Graceland – Elvis History 1954–1957", "u": "https://www.graceland.com/1954---1957"}}, {"q": "Welche TV-Show ließ Elvis laut Graceland am 1. Juli 1956 \"Hound Dog\" im Smoking einem Basset Hound vorsingen?", "choices": ["The Ed Sullivan Show", "The Steve Allen Show", "The Milton Berle Show", "The Stage Show"], "a": 1, "src": {"t": "Graceland – Elvis History 1954–1957", "u": "https://www.graceland.com/1954---1957"}}, {"q": "Wie hoch war laut Graceland der nationale Einschaltanteil bei Elvis’ erster Ed-Sullivan-Show am 9. September 1956?", "choices": ["40%", "60%", "80%", "95%"], "a": 2, "src": {"t": "Graceland – Elvis History 1954–1957", "u": "https://www.graceland.com/1954---1957"}}, {"q": "Wie hieß Elvis’ erster Kinofilm, dessen Dreharbeiten laut Graceland im August 1956 begannen?", "choices": ["Love Me Tender", "Loving You", "Jailhouse Rock", "King Creole"], "a": 0, "src": {"t": "Graceland – Elvis History 1954–1957", "u": "https://www.graceland.com/1954---1957"}}, {"q": "Wo hatte Elvis laut Graceland in der Zeit 23. April – 9. Mai 1956 ein Engagement mit \"lukewarmer\" Publikumsreaktion?", "choices": ["International Hotel, Las Vegas", "New Frontier Hotel, Las Vegas", "Sahara Tahoe", "Honolulu International Center"], "a": 1, "src": {"t": "Graceland – Elvis History 1954–1957", "u": "https://www.graceland.com/1954---1957"}}, {"q": "Welche zwei Veröffentlichungen trafen laut Graceland während des New-Frontier-Engagements 1956 gleichzeitig Platz 1 der Billboard-Popcharts?", "choices": ["\"Hound Dog\" & \"Jailhouse Rock\"", "\"Heartbreak Hotel\" (Single) & \"Elvis Presley\" (Album)", "\"Love Me Tender\" (Film) & \"Blue Hawaii\" (Album)", "\"All Shook Up\" & \"GI Blues\""], "a": 1, "src": {"t": "Graceland – Elvis History 1954–1957", "u": "https://www.graceland.com/1954---1957"}}, {"q": "An welchem Datum begann laut Graceland Elvis’ Army-Zeit (Induktion ins US-Heer)?", "choices": ["24. März 1958", "5. März 1960", "12. Mai 1960", "1. Februar 1968"], "a": 0, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Welche Army-Seriennummer erhielt Elvis laut Graceland bei seiner Induktion?", "choices": ["53310761", "53130761", "53317061", "55310761"], "a": 0, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Wann bekam Elvis laut Graceland seinen berühmten G.I.-Haarschnitt?", "choices": ["25. März 1958", "28. März 1958", "10. Juni 1958", "12. August 1958"], "a": 0, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Wo absolvierte Elvis laut Graceland ab 28. März 1958 sein Basic Training (zunächst 6 Monate)?", "choices": ["Fort Chaffee, Arkansas", "Fort Hood, Texas", "Friedberg, Germany", "Camp Pendleton, California"], "a": 1, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Welche Aufnahme-Session war laut Graceland seine letzte bis 1960, und welche Songaufnahme wird dort ausdrücklich genannt?", "choices": ["10. Jan 1956 – \"Heartbreak Hotel\"", "10. Jun 1958 – \"A Big Hunk O' Love\"", "12. Jan 1957 – \"All Shook Up\"", "3. Apr 1960 – \"Are You Lonesome Tonight?\""], "a": 1, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Wann starb Elvis’ Mutter Gladys Presley laut Graceland (und wie alt war sie)?", "choices": ["14. Aug 1958 (46)", "16. Aug 1977 (42)", "1. Feb 1968 (22)", "8. Jan 1959 (46)"], "a": 0, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Wie reiste Elvis laut Graceland im September 1958 nach New York, bevor er per Schiff nach Deutschland fuhr?", "choices": ["mit dem Flugzeug", "mit einem Truppenzug", "mit dem Auto", "mit dem Bus"], "a": 1, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Auf welchem Schiff segelte Elvis laut Graceland nach Deutschland (Ankunft 1. Oktober 1958)?", "choices": ["USS Enterprise", "USS Randall", "USS Constitution", "USS Missouri"], "a": 1, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "In welcher Stadt war Elvis laut Graceland 18 Monate stationiert (mit off-base residence in Bad Nauheim)?", "choices": ["Berlin", "Friedberg", "Frankfurt", "Munich"], "a": 1, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Wie alt war Priscilla Ann laut Graceland, als sie am 15. August 1959 mit der Familie nach Deutschland kam?", "choices": ["12", "14", "16", "18"], "a": 1, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Wann trafen sich Elvis und Priscilla laut Graceland erstmals (über eine Party-Einladung)?", "choices": ["13. Sep 1959", "1. Feb 1968", "9. Sep 1956", "9. Okt 1973"], "a": 0, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Wann endeten laut Graceland die Elvis Army Years (Abreise aus Deutschland) und wann war er offiziell aus Active Duty entlassen?", "choices": ["Abreise 2. März 1960, Entlassung 5. März 1960", "Abreise 5. März 1960, Entlassung 7. März 1960", "Abreise 1. Okt 1958, Entlassung 2. März 1960", "Abreise 7. März 1960, Entlassung 12. Mai 1960"], "a": 0, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Wann hatte Elvis laut Graceland seine erste Post-Army Recording Session?", "choices": ["20. März 1960", "26. März 1960", "3. April 1960", "12. Mai 1960"], "a": 0, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Welches Album wird laut Graceland ausdrücklich mit dieser ersten Post-Army Session (20. März 1960) verbunden?", "choices": ["\"Elvis is Back!\"", "\"Moody Blue\"", "\"Elvis Country\"", "\"On Stage\""], "a": 0, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Wie hoch war laut Graceland die Gage, die Elvis für \"Welcome Home, Elvis\" (Frank Sinatra’s Variety Show) erhielt?", "choices": ["$25,000", "$50,000", "$125,000", "$250,000"], "a": 2, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Welche Marke/Studio produzierte laut Graceland Elvis’ fünften Film \"GI Blues\"?", "choices": ["MGM", "Paramount", "20th Century Fox", "United Artists"], "a": 1, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Wie lange blieb laut Graceland das Soundtrack-Album \"GI Blues\" auf Platz 1 der Billboard Album Charts?", "choices": ["4 Wochen", "10 Wochen", "20 Wochen", "52 Wochen"], "a": 1, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Wie lange blieb das \"GI Blues\"-Album laut Graceland insgesamt in den Billboard Album Charts?", "choices": ["52 Wochen", "78 Wochen", "111 Wochen", "156 Wochen"], "a": 2, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Welches Album bezeichnet Graceland als das erfolgreichste Elvis-Album seiner gesamten Karriere auf den Billboard-Charts?", "choices": ["\"Blue Hawaii\"", "\"GI Blues\"", "\"Elvis Presley\"", "\"Elvis Country\""], "a": 1, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Welches Album nennt Graceland als das zu Lebzeiten von Elvis größte Verkaufsalbum (2 Mio. in den ersten 12 Monaten)?", "choices": ["\"Blue Hawaii\"", "\"GI Blues\"", "\"Roustabout\"", "\"Moody Blue\""], "a": 0, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Wie lange blieb laut Graceland das Soundtrack-Album \"Blue Hawaii\" auf Platz 1 der Billboard Charts?", "choices": ["10 Wochen", "12 Wochen", "20 Wochen", "25 Wochen"], "a": 2, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Welche Single bezeichnet Graceland als den #2-Hit aus dem \"Blue Hawaii\"-Soundtrack, der zum Klassiker wurde?", "choices": ["\"Good Luck Charm\"", "\"Can’t Help Falling in Love\"", "\"Return to Sender\"", "\"Way Down\""], "a": 1, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Welchen Rang erreichte laut Graceland das Album \"Something For Everybody\" (1961) und wie lange war es in den Charts?", "choices": ["#1 (3 Wochen) & 25 Wochen", "#2 (10 Wochen) & 111 Wochen", "#3 (20 Wochen) & 52 Wochen", "#13 & 13 Wochen"], "a": 0, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Wie lange blieb laut Graceland Elvis nach dem Ende der Army Years away, bis zu seiner nächsten Live-Performance (außer Film) – und was war diese nächste große Live-Bühne?", "choices": ["bis 1968, sein TV-Special", "bis 1970, International Hotel", "bis 1973, Aloha", "bis 1957, Tour"], "a": 0, "src": {"t": "Graceland – Elvis History 1958–1961", "u": "https://www.graceland.com/1958---1961"}}, {"q": "Bis wann lief Elvis’ neue RCA-Vertragslaufzeit laut Graceland, die er im Januar 1962 hatte?", "choices": ["bis 1964", "bis 1966", "bis 1968", "bis 1970"], "a": 1, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Welches Fahrzeug kaufte Elvis laut Graceland am 12. März 1962 (mit Klimaanlage, Doppelbett, Küche)?", "choices": ["einen Greyhound-Bus", "einen 1962 Dodge House Car", "einen Stutz Blackhawk", "einen Convair 880 Jet"], "a": 1, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Welcher Film öffnete laut Graceland am 23. Mai 1962 national und erreichte #5 an der Box Office?", "choices": ["\"Follow That Dream\"", "\"Girls! Girls! Girls!\"", "\"Fun in Acapulco\"", "\"Roustabout\""], "a": 0, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Wie alt war Priscilla laut Graceland, als sie Elvis vom 17. Juni bis 1. Juli 1962 in Las Vegas besuchte?", "choices": ["16", "17", "18", "19"], "a": 1, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Was passierte laut Graceland in Mexiko, das die Regierung dazu brachte, Elvis-Filme zu verbieten (Okt. 1962)?", "choices": ["Ein Kino-Randalevorfall mit Schäden", "Ein Boykott durch Musiker", "Ein Streit mit dem Label", "Ein Unfall am Filmset"], "a": 0, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Welcher Film öffnete laut Graceland am 21. November 1962 und der Soundtrack ging bis #3, während \"Return to Sender\" #2 erreichte?", "choices": ["\"Girls! Girls! Girls!\"", "\"It Happened at the World's Fair\"", "\"Fun in Acapulco\"", "\"Kissin’ Cousins\""], "a": 0, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "In welchem Jahr (und Kontext) zog Priscilla laut Graceland nach Memphis und machte dort ihren High-School-Abschluss?", "choices": ["1960, nach Elvis’ Army-Entlassung", "1963, während Elvis in Hollywood filmte", "1965, nach \"Girl Happy\"", "1967, kurz vor der Hochzeit"], "a": 1, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Welcher Film wird laut Graceland als Elvis’ höchst-grossierender Film überhaupt bezeichnet (1964, #11 im Jahresranking)?", "choices": ["\"Viva Las Vegas\"", "\"Roustabout\"", "\"Blue Hawaii\"", "\"GI Blues\""], "a": 0, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Wen hatte \"Viva Las Vegas\" laut Graceland als Co-Star?", "choices": ["Shelley Fabares", "Ann-Margret", "Barbara Stanwyck", "Juliet Prowse"], "a": 1, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Welches Boot kaufte Elvis laut Graceland am 30. Januar 1964 für $55,000 (ehem. Präsidentenyacht von Franklin Roosevelt)?", "choices": ["USS Potomac", "USS Randall", "USS Hancock", "SS America"], "a": 0, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Welcher Organisation schenkte Elvis die Yacht schließlich laut Graceland am 13. Februar 1964 (nachdem March of Dimes ablehnte)?", "choices": ["St. Jude Children’s Research Hospital", "Red Cross", "US Coast Guard Auxiliary", "March of Dimes"], "a": 0, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "An welchem Datum begann Elvis laut Graceland die Dreharbeiten zu \"Roustabout\" (1964)?", "choices": ["26. Februar 1964", "14. Februar 1964", "6. März 1964", "9. August 1964"], "a": 0, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Welche Schauspiel-Legende nennt Graceland als Co-Star von \"Roustabout\"?", "choices": ["Barbara Stanwyck", "Doris Day", "Audrey Hepburn", "Marilyn Monroe"], "a": 0, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Welchen Rang erreichte laut Graceland der \"Roustabout\"-Soundtrack auf den Billboard Pop Album Charts?", "choices": ["#1", "#3", "#6", "#13"], "a": 0, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Wie hoch war laut Graceland das Zielgehalt pro Film nach Col. Parkers Neuverhandlungen (Dez. 1964)?", "choices": ["$250,000", "$500,000", "$1,000,000", "$2,000,000"], "a": 2, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Welcher Film begann laut Graceland am 6. Oktober 1964 zu drehen und nutzte keine neuen Aufnahmen, sondern bereits veröffentlichte Songs?", "choices": ["\"Tickle Me\"", "\"Girl Happy\"", "\"Harum Scarum\"", "\"Fun in Acapulco\""], "a": 0, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Welche doppelte Single erreichte laut Graceland #1 auf dem Christmas Chart (Nov. 1964)?", "choices": ["\"Blue Christmas/Wooden Heart\"", "\"Return to Sender/Once Upon a Time\"", "\"Way Down/Pledging My Love\"", "\"Stuck On You/Fame and Fortune\""], "a": 0, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Welcher Song erreichte laut Graceland #3, während \"Girl Happy\" (Film) 1965 veröffentlicht wurde?", "choices": ["\"Crying in the Chapel\"", "\"Burning Love\"", "\"Suspicious Minds\"", "\"All Shook Up\""], "a": 0, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Was geschah laut Graceland am 21. September 1964 in Shelby County (Elvis’ offizieller Status)?", "choices": ["Er wurde Special Deputy Sheriff", "Er wurde Bürgermeister-Ehrenbürger", "Er wurde Richter", "Er bekam einen Grammy"], "a": 0, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Welcher Song erreichte laut Graceland #11, während Elvis’ goldener Cadillac 1965 für \"Tickle Me\" promotet wurde?", "choices": ["\"Such An Easy Question\"", "\"Good Luck Charm\"", "\"Stuck On You\"", "\"The Wonder of You\""], "a": 0, "src": {"t": "Graceland – Elvis History 1962–1965", "u": "https://www.graceland.com/1962---1965"}}, {"q": "Welches Hotel nennt Graceland als Schauplatz, an den Elvis im Jan/Feb 1970 für eine weitere monatliche Engagement-Serie zurückkehrte?", "choices": ["New Frontier Hotel", "International Hotel", "Las Vegas Hilton (International)", "Sahara Tahoe"], "a": 2, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Welches live aufgenommene Album nennt Graceland als in Feb 1970 in Vegas aufgezeichnet und im Juni verschickt (erreichte #13)?", "choices": ["\"On Stage\"", "\"Aloha from Hawaii\"", "\"Elvis Recorded Live On Stage in Memphis\"", "\"Elvis in Concert\""], "a": 0, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Wie viele Besucher zogen laut Graceland Elvis’ sechs Shows im Houston Astrodome (Feb/März 1970) insgesamt an?", "choices": ["107,494", "157,494", "207,494", "257,494"], "a": 2, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "An welchem Datum wurde Elvis’ Single \"The Wonder of You\" laut Graceland veröffentlicht (peakte #9)?", "choices": ["20. April 1970", "1. März 1973", "4. April 1973", "31. Dezember 1975"], "a": 0, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Wobei handelte es sich laut Graceland bei \"Elvis: Aloha from Hawaii - Via Satellite\"?", "choices": ["ein Kinofilm", "eine Radio-Liveübertragung", "ein TV-Special via Satellit", "ein reines Studioalbum"], "a": 2, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Wo wurde die Show \"Aloha from Hawaii\" laut Graceland am 14. Januar 1973 aufgeführt?", "choices": ["Honolulu International Center Arena", "Madison Square Garden", "Memphis Mid-South Coliseum", "Las Vegas Hilton"], "a": 0, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Um wie viel Uhr (Hawaii-Zeit) wurde \"Aloha from Hawaii\" laut Graceland live gesendet?", "choices": ["20:30", "12:30 a.m.", "06:30", "15:00"], "a": 1, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Auf welchem US-TV-Sender lief die Aufzeichnung von \"Aloha from Hawaii\" laut Graceland am 4. April 1973 in Amerika?", "choices": ["CBS", "ABC", "NBC", "FOX"], "a": 2, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Wie groß war laut Graceland der US-TV-Zuschaueranteil bei der Amerika-Ausstrahlung von \"Aloha\" am 4. April 1973?", "choices": ["27%", "41.5%", "57%", "80%"], "a": 2, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "In wie vielen Ländern wurde \"Aloha from Hawaii\" laut Graceland insgesamt gesehen?", "choices": ["ca. 20", "ca. 30", "ca. 40", "ca. 60"], "a": 2, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Wofür war die Hawaii-Show laut Graceland ein Benefit (Spendenzweck)?", "choices": ["St. Jude Children’s Research Hospital", "Kui Lee Cancer Fund", "March of Dimes", "Red Cross"], "a": 1, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Wie viel Geld brachte der Benefit laut Graceland für den Kui Lee Cancer Fund ein?", "choices": ["$25,000", "$50,000", "$75,000", "$125,000"], "a": 2, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Welches spezielle Jumpsuit-Design nennt Graceland als für \"Aloha\" in Auftrag gegeben?", "choices": ["Tiger Stripe", "American Eagle", "Peacock", "Phoenix"], "a": 1, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Welcher Dokumentarfilm gewann laut Graceland am 28. Januar 1973 einen Golden Globe (co-winner)?", "choices": ["\"Elvis on Tour\"", "\"That’s the Way It Is\"", "\"Elvis in Concert\"", "\"Aloha from Hawaii\""], "a": 0, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Was passierte laut Graceland am 1. März 1973 in Bezug auf Elvis’ Musikrechte und RCA?", "choices": ["Elvis kaufte Sun Records", "Elvis & Colonel Parker verkauften Musikrechte an RCA und schlossen neuen 7-Jahresvertrag", "Elvis kündigte seinen Vertrag", "RCA verkaufte Elvis’ Rechte an MGM"], "a": 1, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Wann starb Elvis’ väterlicher Großvater Jessie Presley laut Graceland (Ort: Louisville)?", "choices": ["19. März 1973", "9. Oktober 1973", "16. März 1974", "16. August 1977"], "a": 0, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Welcher Meilenstein gelang dem \"Aloha from Hawaii\"-Album laut Graceland im Mai 1973?", "choices": ["#1 der Billboard Pop Album Chart", "#1 der Country Singles Chart", "Grammy für Best Pop", "erste Diamond-Auszeichnung"], "a": 0, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Seit welchem Album hatte Elvis laut Graceland vor \"Aloha\" (1973) kein #1-Pop-Album mehr – und welches war es?", "choices": ["seit \"Roustabout\" (1965)", "seit \"GI Blues\" (1960)", "seit \"Elvis Presley\" (1956)", "seit \"Blue Hawaii\" (1961)"], "a": 0, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Wann wurde die Scheidung von Elvis und Priscilla laut Graceland gewährt?", "choices": ["9. Oktober 1973", "1. Mai 1967", "1. Februar 1968", "3. Oktober 1977"], "a": 0, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Wo nahm Elvis laut Graceland im Juli 1973 einige Songs für \"Raised on Rock\" auf (erstmals seit 1969 wieder in Memphis)?", "choices": ["Sun Studio", "Stax Recording Studio", "American Sound Studio", "Muscle Shoals"], "a": 1, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Welche zwei Alben nahm Elvis laut Graceland bei den Stax-Sessions im Dezember 1973 auf?", "choices": ["\"Promised Land\" & \"Good Times\"", "\"Moody Blue\" & \"Today\"", "\"On Stage\" & \"From Elvis Presley Boulevard\"", "\"Elvis Country\" & \"Elvis is Back!\""], "a": 0, "src": {"t": "Graceland – Elvis History 1970–1973", "u": "https://www.graceland.com/1970---1973"}}, {"q": "Wann wurde laut Graceland das Live-Album \"Elvis Recorded Live On Stage in Memphis\" aufgenommen?", "choices": ["20. März 1974", "1. März 1975", "31. Dezember 1975", "3. Oktober 1977"], "a": 0, "src": {"t": "Graceland – Elvis History 1974–1977", "u": "https://www.graceland.com/1974---1977"}}, {"q": "Welcher Song auf dem Memphis-Live-Album (Aufnahme 20. März 1974) gewann laut Graceland später Elvis’ dritten Grammy?", "choices": ["\"How Great Thou Art\"", "\"Way Down\"", "\"Suspicious Minds\"", "\"All Shook Up\""], "a": 0, "src": {"t": "Graceland – Elvis History 1974–1977", "u": "https://www.graceland.com/1974---1977"}}, {"q": "Wann gewann Elvis laut Graceland seinen dritten und letzten Grammy (Kategorie: Best Inspirational Performance) für die Live-Aufnahme von \"How Great Thou Art\"?", "choices": ["1. März 1975", "1. März 1973", "12. Mai 1960", "9. September 1956"], "a": 0, "src": {"t": "Graceland – Elvis History 1974–1977", "u": "https://www.graceland.com/1974---1977"}}, {"q": "Welche Aussage über Elvis’ Grammy-Gewinne macht Graceland ausdrücklich?", "choices": ["Alle drei Grammy-Gewinne waren für Gospel-Musik", "Er gewann 10 Grammys", "Er gewann keinen Grammy", "Alle Grammys waren für Filme"], "a": 0, "src": {"t": "Graceland – Elvis History 1974–1977", "u": "https://www.graceland.com/1974---1977"}}, {"q": "Welches Flugzeug kaufte Elvis laut Graceland am 17. April 1975 und wie nannte er es?", "choices": ["Boeing 747 – \"Hound Dog\"", "Convair 880 – \"Lisa Marie\"", "Douglas DC-3 – \"Graceland\"", "Lockheed L-1011 – \"Aloha\""], "a": 1, "src": {"t": "Graceland – Elvis History 1974–1977", "u": "https://www.graceland.com/1974---1977"}}, {"q": "Wann nahm Elvis laut Graceland seinen ersten Flug mit dem fertig renovierten \"Lisa Marie\"-Jet?", "choices": ["11. Nov 1975", "17. Apr 1975", "31. Dez 1975", "29. Okt 1976"], "a": 0, "src": {"t": "Graceland – Elvis History 1974–1977", "u": "https://www.graceland.com/1974---1977"}}, {"q": "Welchen Attendance-Rekord nennt Graceland für Elvis’ New Year’s Eve Konzert am 31. Dezember 1975?", "choices": ["52,500", "62,500", "72,500", "82,500"], "a": 1, "src": {"t": "Graceland – Elvis History 1974–1977", "u": "https://www.graceland.com/1974---1977"}}, {"q": "Wo fanden laut Graceland im Februar 1976 Aufnahmesessions statt, bei denen RCA mobiles Equipment nach Graceland brachte?", "choices": ["im Jungle Room", "im Den (Wohnzimmer) von Graceland", "im Garage Studio", "im Sun Studio"], "a": 1, "src": {"t": "Graceland – Elvis History 1974–1977", "u": "https://www.graceland.com/1974---1977"}}, {"q": "Welche zwei Alben nennt Graceland als teilweise aus diesen Graceland-Den-Sessions (Feb 1976) gespeist?", "choices": ["\"From Elvis Presley Boulevard, Memphis, Tennessee\" & \"Moody Blue\"", "\"Aloha from Hawaii\" & \"On Stage\"", "\"GI Blues\" & \"Blue Hawaii\"", "\"Elvis is Back!\" & \"Roustabout\""], "a": 0, "src": {"t": "Graceland – Elvis History 1974–1977", "u": "https://www.graceland.com/1974---1977"}}, {"q": "Welche Single bezeichnet Graceland als Elvis’ letzte Single, aufgenommen u.a. am 29.–30. Okt 1976?", "choices": ["\"Way Down\"", "\"Burning Love\"", "\"Return to Sender\"", "\"Stuck On You\""], "a": 0, "src": {"t": "Graceland – Elvis History 1974–1977", "u": "https://www.graceland.com/1974---1977"}}, {"q": "Mit wem trennte sich Elvis laut Graceland Anfang November 1976 (steady girlfriend seit 1972)?", "choices": ["Ann-Margret", "Linda Thompson", "Ginger Alden", "Priscilla Presley"], "a": 1, "src": {"t": "Graceland – Elvis History 1974–1977", "u": "https://www.graceland.com/1974---1977"}}, {"q": "Wen lernte Elvis laut Graceland am 19. November 1976 kennen, die bis zu seinem Tod seine steady girlfriend blieb?", "choices": ["Linda Thompson", "Ginger Alden", "Juliet Prowse", "Barbara Eden"], "a": 1, "src": {"t": "Graceland – Elvis History 1974–1977", "u": "https://www.graceland.com/1974---1977"}}, {"q": "Wie heißt das CBS-TV-Special, das laut Graceland aus den Shows am 19.–21. Juni 1977 entstand und am 3. Okt 1977 erstmals ausgestrahlt wurde?", "choices": ["\"Elvis\"", "\"Aloha from Hawaii\"", "\"Elvis in Concert\"", "\"Welcome Home, Elvis\""], "a": 2, "src": {"t": "Graceland – Elvis History 1974–1977", "u": "https://www.graceland.com/1974---1977"}}, {"q": "Wann und wo gab Elvis laut Graceland sein letztes Konzert?", "choices": ["26. Juni 1977 – Indianapolis Market Square Arena", "21. Juni 1977 – Rapid City Civic Center", "16. März 1974 – Memphis", "14. Jan 1973 – Honolulu"], "a": 0, "src": {"t": "Graceland – Elvis History 1974–1977", "u": "https://www.graceland.com/1974---1977"}}, {"q": "Welches Album wurde laut Graceland im Juli 1977 veröffentlicht und erreichte nach Elvis’ Tod #3 (über 2 Mio. Verkäufe)?", "choices": ["\"Moody Blue\"", "\"Today\"", "\"Promised Land\"", "\"From Elvis Presley Boulevard\""], "a": 0, "src": {"t": "Graceland – Elvis History 1974–1977", "u": "https://www.graceland.com/1974---1977"}}];
+
+  // -------------------------------
+  // STORAGE
+  // -------------------------------
+  const LS_STATS = "elvisQuizStats_v1";
+  const LS_SETTINGS = "elvisQuizSettings_v1";
+
+  function defaultStats() {
+    return {
+      bestLevel: 0,
+      completions: 0,
+      bestTimeMs: null,
+      totalCorrect: 0,
+      totalFails: 0,
+      totalRuns: 0,
+      sourceClicks: 0
+    };
+  }
+
+  function loadStats() {
+    try {
+      const raw = localStorage.getItem(LS_STATS);
+      return raw ? Object.assign(defaultStats(), JSON.parse(raw)) : defaultStats();
+    } catch (e) {
+      return defaultStats();
+    }
+  }
+
+  function saveStats(s) {
+    localStorage.setItem(LS_STATS, JSON.stringify(s));
+  }
+
+  function defaultSettings() {
+    return {
+      voiceEnabled: true,
+      voiceURI: "",
+      rate: 1.0,
+      pitch: 1.0
+    };
+  }
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem(LS_SETTINGS);
+      return raw ? Object.assign(defaultSettings(), JSON.parse(raw)) : defaultSettings();
+    } catch (e) {
+      return defaultSettings();
+    }
+  }
+
+  function saveSettings(s) {
+    localStorage.setItem(LS_SETTINGS, JSON.stringify(s));
+  }
+
+  // -------------------------------
+  // ACHIEVEMENTS
+  // -------------------------------
+  const ACHIEVEMENTS = [
+    { id:"lvl5",  icon:"🎸", name:"Memphis Warm-up", desc:"Erreiche Level 5 in einem Run.", test:(st)=>st.bestLevel>=5 },
+    { id:"lvl10", icon:"👞", name:"Blue Suede Rookie", desc:"Erreiche Level 10 in einem Run.", test:(st)=>st.bestLevel>=10 },
+    { id:"lvl25", icon:"🎤", name:"Vegas Veteran", desc:"Erreiche Level 25 in einem Run.", test:(st)=>st.bestLevel>=25 },
+    { id:"lvl50", icon:"🔥", name:"Comeback-Engine", desc:"Erreiche Level 50 in einem Run.", test:(st)=>st.bestLevel>=50 },
+    { id:"lvl75", icon:"🛰️", name:"Aloha Master", desc:"Erreiche Level 75 in einem Run.", test:(st)=>st.bestLevel>=75 },
+    { id:"lvl90", icon:"⚡", name:"Nerven aus Stahl", desc:"Erreiche Level 90 in einem Run.", test:(st)=>st.bestLevel>=90 },
+    { id:"complete", icon:"👑", name:"The King", desc:"Schaffe alle 100 Fragen ohne Fehler.", test:(st)=>st.completions>=1 },
+    { id:"fails25", icon:"😤", name:"Hartnäckig", desc:"Scheitere 25-mal (ja, das zählt).", test:(st)=>st.totalFails>=25 },
+    { id:"fails100", icon:"🧱", name:"Unzerstörbar", desc:"Scheitere 100-mal. (Du bist… engagiert.)", test:(st)=>st.totalFails>=100 },
+    { id:"sources20", icon:"🔗", name:"Quellen-Junkie", desc:"Öffne 20 Quellenlinks.", test:(st)=>st.sourceClicks>=20 },
+  ];
+
+  const LS_ACH = "elvisQuizUnlockedAch_v1";
+  function loadUnlocked() {
+    try {
+      const raw = localStorage.getItem(LS_ACH);
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch (e) {
+      return new Set();
+    }
+  }
+  function saveUnlocked(set) {
+    localStorage.setItem(LS_ACH, JSON.stringify(Array.from(set)));
+  }
+
+  // -------------------------------
+  // UI helpers
+  // -------------------------------
+  const $ = (id) => document.getElementById(id);
+
+  function showView(viewId) {
+    ["viewMenu","viewQuiz","viewHighscores","viewAchievements"].forEach(v => $(v).classList.remove("active"));
+    $(viewId).classList.add("active");
+  }
+
+  function fmtTime(ms) {
+    const s = Math.max(0, Math.floor(ms/1000));
+    const m = Math.floor(s/60);
+    const r = s % 60;
+    return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0");
+  }
+
+  function toast(title, body) {
+    const area = $("toastArea");
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.innerHTML = `<p class="tTitle">${title}</p><p class="tBody">${body}</p>`;
+    area.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transform = "translateY(6px)";
+      el.style.transition = "opacity .35s ease, transform .35s ease";
+    }, 3200);
+    setTimeout(() => el.remove(), 3800);
+  }
+
+  // -------------------------------
+  // VOICE (Web Speech API)
+  // -------------------------------
+  let settings = loadSettings();
+  let voices = [];
+
+  function loadVoices() {
+    voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    buildVoiceSelect();
+  }
+
+  function preferredVoice() {
+    if (!voices.length) return null;
+    if (settings.voiceURI) {
+      const v = voices.find(v => v.voiceURI === settings.voiceURI);
+      if (v) return v;
+    }
+    const de = voices.filter(v => (v.lang || "").toLowerCase().startsWith("de"));
+    const preferNames = ["Google", "Microsoft", "Anna", "Markus", "Katja", "Helena", "Yannick", "Conrad"];
+    for (const p of preferNames) {
+      const hit = de.find(v => (v.name || "").includes(p));
+      if (hit) return hit;
+    }
+    if (de[0]) return de[0];
+    return voices[0];
+  }
+
+  function speak(text, opts={}) {
+    if (!settings.voiceEnabled) return;
+    if (!("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(text);
+    const v = preferredVoice();
+    if (v) u.voice = v;
+    u.rate = opts.rate ?? settings.rate ?? 1.0;
+    u.pitch = opts.pitch ?? settings.pitch ?? 1.0;
+    u.lang = v?.lang || "de-DE";
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+
+  // -------------------------------
+  // GAME
+  // -------------------------------
+  let stats = loadStats();
+  let unlocked = loadUnlocked();
+
+  let run = {
+    order: [],
+    idx: 0,
+    startAt: null,
+    timer: null,
+    locked: false
+  };
+
+  const praise = [
+    "Sauber.",
+    "Okay… du kannst also lesen. Stark.",
+    "Sehr gut! Das war Elvis-würdig.",
+    "Respekt. Die meisten sind hier schon rausgeflogen.",
+    "Du bist echt gefährlich gut.",
+    "Ich werde langsam nervös. Weiter so!"
+  ];
+  const milestone = {
+    10: "Level 10. Du bist warmgelaufen. Nicht nachlassen.",
+    25: "Level 25. Vegas-Vibes. Jetzt wird’s ernst.",
+    50: "Level 50. Halbzeit! Viele schaffen nicht mal 20. Du schon.",
+    75: "Level 75. Aloha-Modus aktiviert. Bitte nicht stolpern.",
+    90: "Level 90. Noch zehn. NICHT. VERKACKEN."
+  };
+  const roast = [
+    "Autsch. Das war… kreativ. Aber falsch.",
+    "Nein. Einfach nein. Zurück zu Level 1.",
+    "Der King hat gerade leise gelacht. Und zwar über dich.",
+    "Fast! Also… nicht wirklich. Neustart.",
+    "Das tut weh. Mir nicht – dir. Level 1."
+  ];
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function startRun() {
+    stats.totalRuns += 1;
+    saveStats(stats);
+    run.order = shuffle([...Array(QUESTIONS.length).keys()]);
+    run.idx = 0;
+    run.startAt = Date.now();
+    run.locked = false;
+    if (run.timer) clearInterval(run.timer);
+    run.timer = setInterval(() => {
+      $("time").textContent = fmtTime(Date.now() - run.startAt);
+    }, 250);
+    showView("viewQuiz");
+    renderQuestion();
+    speak("Level 1. Viel Glück. Du wirst es brauchen.");
+  }
+
+  function endRunFail(chosenIdx) {
+    run.locked = true;
+    stats.totalFails += 1;
+    const levelReached = run.idx + 1;
+    stats.bestLevel = Math.max(stats.bestLevel, levelReached - 1);
+    saveStats(stats);
+
+    const q = QUESTIONS[run.order[run.idx]];
+    const correct = q.choices[q.a];
+    const line = roast[Math.floor(Math.random()*roast.length)] + " Richtige Antwort: " + correct + ".";
+    speak(line);
+
+    toast("Falsch!", `Du hast bei Level ${levelReached} daneben gelegen. Zurück zu Level 1.`);
+    setTimeout(() => {
+      showView("viewMenu");
+      updateMenuStats();
+      checkAchievements();
+    }, 1300);
+  }
+
+  function endRunWin() {
+    run.locked = true;
+    const timeMs = Date.now() - run.startAt;
+    stats.completions += 1;
+    stats.bestLevel = Math.max(stats.bestLevel, 100);
+    if (stats.bestTimeMs === null || timeMs < stats.bestTimeMs) {
+      stats.bestTimeMs = timeMs;
+    }
+    saveStats(stats);
+    checkAchievements(true);
+    speak("Hundert von hundert. Okay. Das war… beeindruckend. Du bist offiziell der King.");
+    toast("👑 100/100!", `Perfekt! Zeit: ${fmtTime(timeMs)}.`);
+    setTimeout(() => {
+      showView("viewMenu");
+      updateMenuStats();
+    }, 1600);
+  }
+
+  function renderQuestion() {
+    const idx = run.idx;
+    const level = idx + 1;
+    $("lvl").textContent = level;
+    $("streak").textContent = idx;
+    $("bar").style.width = ((idx)/100*100).toFixed(1) + "%";
+
+    const q = QUESTIONS[run.order[idx]];
+    $("qText").textContent = q.q;
+    $("srcLabel").textContent = q.src.t;
+    $("srcLink").href = q.src.u;
+
+    const answers = $("answers");
+    answers.innerHTML = "";
+    q.choices.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.className = "ansBtn";
+      b.textContent = c;
+      b.addEventListener("click", () => chooseAnswer(i));
+      answers.appendChild(b);
+    });
+
+    speak(`Level ${level}. ${q.q}`);
+  }
+
+  function chooseAnswer(chosen) {
+    if (run.locked) return;
+    const q = QUESTIONS[run.order[run.idx]];
+    const buttons = [...document.querySelectorAll(".ansBtn")];
+    buttons.forEach(b => b.disabled = true);
+
+    const correct = q.a;
+    buttons[correct].classList.add("correct");
+    if (chosen !== correct) buttons[chosen].classList.add("wrong");
+
+    if (chosen === correct) {
+      stats.totalCorrect += 1;
+      stats.bestLevel = Math.max(stats.bestLevel, run.idx + 1);
+      saveStats(stats);
+
+      const level = run.idx + 1;
+      if (milestone[level]) {
+        speak(milestone[level]);
+      } else {
+        const tier = Math.min(praise.length - 1, Math.floor(level / 20));
+        speak(praise[tier]);
+      }
+
+      run.idx += 1;
+      checkAchievements();
+
+      if (run.idx >= 100) {
+        $("bar").style.width = "100%";
+        clearInterval(run.timer);
+        endRunWin();
+        return;
+      }
+      setTimeout(renderQuestion, 650);
+    } else {
+      clearInterval(run.timer);
+      endRunFail(chosen);
+    }
+  }
+
+  function updateMenuStats() {
+    stats = loadStats();
+    $("statBestLevel").textContent = stats.bestLevel || 0;
+    $("statCompletions").textContent = stats.completions || 0;
+    $("statTotalCorrect").textContent = stats.totalCorrect || 0;
+    $("statTotalFails").textContent = stats.totalFails || 0;
+  }
+
+  function updateHighscores() {
+    stats = loadStats();
+    $("hsBestLevel").textContent = stats.bestLevel || 0;
+    $("hsCompletions").textContent = stats.completions || 0;
+    $("hsBestTime").textContent = stats.bestTimeMs ? fmtTime(stats.bestTimeMs) : "—";
+    $("hsTotalCorrect").textContent = stats.totalCorrect || 0;
+    $("hsTotalFails").textContent = stats.totalFails || 0;
+    $("hsSourceClicks").textContent = stats.sourceClicks || 0;
+  }
+
+  function renderAchievements() {
+    stats = loadStats();
+    unlocked = loadUnlocked();
+    const grid = $("achGrid");
+    grid.innerHTML = "";
+    ACHIEVEMENTS.forEach(a => {
+      const isUnlocked = unlocked.has(a.id);
+      const el = document.createElement("div");
+      el.className = "ach" + (isUnlocked ? "" : " locked");
+      el.innerHTML = `
+        <div class="icon">${a.icon}</div>
+        <div>
+          <p class="name">${a.name} ${isUnlocked ? "✅" : "🔒"}</p>
+          <p class="desc">${a.desc}</p>
+        </div>`;
+      grid.appendChild(el);
+    });
+  }
+
+  function checkAchievements(forceToast=false) {
+    stats = loadStats();
+    unlocked = loadUnlocked();
+    let changed = false;
+    for (const a of ACHIEVEMENTS) {
+      if (!unlocked.has(a.id) && a.test(stats)) {
+        unlocked.add(a.id);
+        changed = true;
+        toast("Achievement freigeschaltet!", `${a.icon} ${a.name}`);
+        speak(`Achievement freigeschaltet. ${a.name}.`);
+      }
+    }
+    if (changed) saveUnlocked(unlocked);
+  }
+
+  // source click tracking
+  $("srcLink").addEventListener("click", () => {
+    stats = loadStats();
+    stats.sourceClicks = (stats.sourceClicks || 0) + 1;
+    saveStats(stats);
+    checkAchievements();
+  });
+
+  $("btnRepeat").addEventListener("click", () => {
+    const q = QUESTIONS[run.order[run.idx]];
+    speak(q.q);
+  });
+
+  $("btnQuit").addEventListener("click", () => {
+    if (run.timer) clearInterval(run.timer);
+    showView("viewMenu");
+    updateMenuStats();
+  });
+
+  // Menu buttons
+  $("btnPlay").addEventListener("click", startRun);
+  $("btnHighscores").addEventListener("click", () => {
+    updateHighscores();
+    showView("viewHighscores");
+    speak("Highscores. Eine Liste deiner Triumphe. Und Niederlagen.");
+  });
+  $("btnAchievements").addEventListener("click", () => {
+    renderAchievements();
+    showView("viewAchievements");
+    speak("Achievements. Kleine digitale Medaillen. Du willst sie. Ich weiß.");
+  });
+  $("btnBackFromHighscores").addEventListener("click", () => showView("viewMenu"));
+  $("btnBackFromAchievements").addEventListener("click", () => showView("viewMenu"));
+
+  // Reset all
+  $("btnResetAll").addEventListener("click", () => {
+    if (!confirm("Wirklich alles zurücksetzen? (Highscores, Achievements, Settings)")) return;
+    localStorage.removeItem(LS_STATS);
+    localStorage.removeItem(LS_ACH);
+    localStorage.removeItem(LS_SETTINGS);
+    stats = loadStats();
+    settings = loadSettings();
+    unlocked = loadUnlocked();
+    updateMenuStats();
+    renderAchievements();
+    toast("Reset", "Alles zurückgesetzt.");
+    speak("Alles gelöscht. Ein neuer Anfang. Wie poetisch.");
+  });
+
+  // Settings modal
+  function buildVoiceSelect() {
+    const sel = $("voiceSelect");
+    sel.innerHTML = "";
+    if (!voices.length) {
+      const o = document.createElement("option");
+      o.value = "";
+      o.textContent = "Keine Stimmen gefunden (Browser lädt noch …)";
+      sel.appendChild(o);
+      return;
+    }
+    const sorted = [...voices].sort((a,b) => {
+      const ade = (a.lang||"").toLowerCase().startsWith("de") ? 0 : 1;
+      const bde = (b.lang||"").toLowerCase().startsWith("de") ? 0 : 1;
+      if (ade !== bde) return ade - bde;
+      return (a.name||"").localeCompare(b.name||"");
+    });
+    sorted.forEach(v => {
+      const o = document.createElement("option");
+      o.value = v.voiceURI;
+      o.textContent = `${v.name} — ${v.lang}`;
+      if (settings.voiceURI && settings.voiceURI === v.voiceURI) o.selected = true;
+      sel.appendChild(o);
+    });
+    if (!settings.voiceURI) {
+      const pv = preferredVoice();
+      if (pv) {
+        settings.voiceURI = pv.voiceURI;
+        saveSettings(settings);
+        sel.value = pv.voiceURI;
+      }
+    }
+  }
+
+  function openSettings() {
+    $("settingsBackdrop").classList.add("active");
+    $("settingsBackdrop").setAttribute("aria-hidden", "false");
+    $("toggleVoice").checked = !!settings.voiceEnabled;
+    $("rate").value = settings.rate ?? 1.0;
+    $("pitch").value = settings.pitch ?? 1.0;
+    buildVoiceSelect();
+  }
+  function closeSettings() {
+    $("settingsBackdrop").classList.remove("active");
+    $("settingsBackdrop").setAttribute("aria-hidden", "true");
+  }
+
+  $("btnSettings").addEventListener("click", openSettings);
+  $("btnCloseSettings").addEventListener("click", closeSettings);
+  $("settingsBackdrop").addEventListener("click", (e) => {
+    if (e.target === $("settingsBackdrop")) closeSettings();
+  });
+
+  $("btnTestVoice").addEventListener("click", () => {
+    const example = "Test. Ich klinge hoffentlich nicht wie ein Roboter. Wenn doch: andere Stimme auswählen.";
+    speak(example);
+  });
+
+  $("btnSaveSettings").addEventListener("click", () => {
+    settings.voiceEnabled = $("toggleVoice").checked;
+    settings.voiceURI = $("voiceSelect").value || "";
+    settings.rate = parseFloat($("rate").value);
+    settings.pitch = parseFloat($("pitch").value);
+    saveSettings(settings);
+    toast("Gespeichert", "Stimm-Einstellungen übernommen.");
+    speak("Einstellungen gespeichert.");
+    closeSettings();
+  });
+
+  // init
+  updateMenuStats();
+  renderAchievements();
+
+  if ("speechSynthesis" in window) {
+    loadVoices();
+    speechSynthesis.onvoiceschanged = loadVoices;
+  }
+</script>
+</body>
+</html>
